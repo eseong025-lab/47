@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>도트풍 게임 메이커 (싱글 에디션)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DungGeunMo&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'DungGeunMo', monospace;
+            background-color: #0f1117;
+            color: #f3f4f6;
+            user-select: none;
+        }
+        .pixelated {
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        .argyle-bg {
+            background-color: var(--screen-bg-color, #e5e7eb);
+            background-image: 
+                linear-gradient(45deg, var(--screen-pattern-color, #9ca3af) 25%, transparent 25%),
+                linear-gradient(-45deg, var(--screen-pattern-color, #9ca3af) 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, var(--screen-pattern-color, #9ca3af) 75%),
+                linear-gradient(-45deg, transparent 75%, var(--screen-pattern-color, #9ca3af) 75%);
+            background-size: 32px 32px;
+            background-position: 0 0, 0 16px, 16px -16px, -16px 0;
+        }
+        .portrait-gradient-bg {
+            background: linear-gradient(to top, #ffffff 0%, var(--portrait-base-color, #4b5563) 75%);
+        }
+        .cloud-dialogue {
+            background: #ffffff;
+            border: 3px solid #27272a;
+            border-radius: 22px 22px 14px 14px;
+            box-shadow: 
+                0 -4px 0 -1px #ffffff,
+                0 -7px 0 -1px #27272a,
+                0 4px 0 rgba(0, 0, 0, 0.35);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-start p-2 sm:p-6 md:p-8">
+
+    <div class="max-w-5xl w-full flex flex-col items-center gap-4 sm:gap-6">
+        <header class="w-full flex justify-between items-center border-b border-gray-800 pb-3 px-2">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-wider text-pink-400">
+                ✦ 도트풍 게임 메이커 ✦
+            </h1>
+            <span class="text-[10px] sm:text-xs text-gray-400 bg-gray-800 px-2.5 py-1 rounded-full border border-gray-700">
+                LIGHT EDITION
+            </span>
+        </header>
+
+        <div class="w-full flex flex-col lg:flex-row items-center lg:items-start justify-center gap-6 lg:gap-8">
+            
+            <!-- [좌측] DS 스크린 미리보기 -->
+            <div id="ds-frame" class="w-[340px] sm:w-[400px] flex-shrink-0 border-4 border-gray-700 rounded-xl overflow-hidden shadow-2xl flex flex-col bg-[#1e293b]">
+                
+                <!-- 상단 스크린 -->
+                <div id="top-screen" class="w-full h-[270px] sm:h-[300px] argyle-bg relative flex flex-col justify-between p-2 sm:p-2.5 overflow-hidden">
+                    <div id="top-title-bar" class="w-full bg-[#334155] border-2 border-[#94a3b8] rounded-md px-3 py-1 flex justify-between items-center text-white text-xs shadow">
+                        <span id="header-left-text">화요일 ː 아침</span>
+                        <span id="header-right-text">ː 캐릭터의 방</span>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-3 my-1 px-0.5">
+                        <div id="slot-avatar-1" class="w-[105px] sm:w-[118px] h-[140px] sm:h-[156px] portrait-gradient-bg border-[3px] border-black outline outline-2 outline-white flex-shrink-0 relative overflow-hidden flex items-center justify-center shadow-md">
+                            <span class="text-[11px] sm:text-xs text-white/90 font-bold text-center px-1 drop-shadow placeholder-label-1">두상 A<br>(미등록)</span>
+                            <canvas id="canvas-avatar-1" class="absolute inset-0 w-full h-full pixelated hidden"></canvas>
+                        </div>
+
+                        <div class="flex-1 flex flex-col gap-2 sm:gap-2.5">
+                            <div class="flex flex-col">
+                                <div class="flex items-center gap-1 mb-0.5">
+                                    <span class="bg-[#334155] text-white text-[10px] sm:text-[11px] px-2.5 py-0.2 rounded-full font-bold">たいりょく</span>
+                                </div>
+                                <div id="stat-bar-1" class="w-full h-3.5 sm:h-4 bg-[#334155] rounded-full px-1.5 sm:px-2 flex items-center justify-between border border-black"></div>
+                            </div>
+                            <div class="flex flex-col">
+                                <div class="flex items-center gap-1 mb-0.5">
+                                    <span class="bg-[#334155] text-white text-[10px] sm:text-[11px] px-2.5 py-0.2 rounded-full font-bold">好感度</span>
+                                </div>
+                                <div id="stat-bar-2" class="w-full h-3.5 sm:h-4 bg-[#334155] rounded-full px-1.5 sm:px-2 flex items-center justify-between border border-black"></div>
+                            </div>
+                            <div class="flex flex-col">
+                                <div class="flex items-center gap-1 mb-0.5">
+                                    <span class="bg-[#334155] text-white text-[10px] sm:text-[11px] px-2.5 py-0.2 rounded-full font-bold">こううん</span>
+                                </div>
+                                <div id="stat-bar-3" class="w-full h-3.5 sm:h-4 bg-[#334155] rounded-full px-1.5 sm:px-2 flex items-center justify-between border border-black"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2 px-0.5">
+                        <div class="flex items-center gap-1 bg-white/90 border-2 border-[#334155] rounded-md px-2 py-1 text-black font-bold text-xs sm:text-sm shadow-sm">
+                            <span class="text-amber-500">🪙</span>
+                            <span>×000</span>
+                        </div>
+                        <div class="flex-1 bg-white border-2 border-[#334155] rounded-md px-2 py-1.5 sm:py-2 flex items-center gap-2 shadow-sm">
+                            <span class="text-[10px] sm:text-[11px] font-bold text-slate-700 whitespace-nowrap leading-none">STATUS</span>
+                            <div class="flex-1 h-2 sm:h-2.5 bg-gray-800 border border-black overflow-hidden">
+                                <div class="w-[82%] h-full bg-emerald-500"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 하단 스크린 -->
+                <div id="bottom-screen" class="w-full h-[270px] sm:h-[300px] bg-gray-900 relative overflow-hidden flex flex-col justify-between p-2 sm:p-2.5 border-t-2 border-black">
+                    <canvas id="canvas-bg" class="absolute inset-0 w-full h-full object-cover pixelated z-0"></canvas>
+                    <div id="bg-placeholder" class="absolute inset-0 flex items-center justify-center bg-gray-900/80 z-0 text-gray-300 text-xs">
+                        배경 이미지를 업로드해 주세요
+                    </div>
+
+                    <div class="z-10 flex justify-between items-center">
+                        <div class="bg-[#271c19]/90 border-2 border-[#a8a29e] text-white text-[11px] sm:text-xs px-2 py-0.5 rounded flex items-center gap-1 shadow">
+                            <span class="bg-gray-300 text-black text-[9px] sm:text-[10px] px-1 rounded-xs font-bold">L</span>
+                            <span>なかよし</span>
+                        </div>
+                        <div class="bg-[#271c19]/90 border-2 border-[#a8a29e] text-white text-[11px] sm:text-xs px-2 py-0.5 rounded flex items-center gap-1 shadow">
+                            <span class="bg-gray-300 text-black text-[9px] sm:text-[10px] px-1 rounded-xs font-bold">X</span>
+                            <span>アイテム</span>
+                        </div>
+                    </div>
+
+                    <div id="slot-avatar-2" class="absolute bottom-[68px] sm:bottom-[76px] w-[130px] sm:w-[148px] h-[130px] sm:h-[148px] z-10 flex items-center justify-center transition-all duration-200 right-2">
+                        <span class="text-xs text-white/70 bg-black/40 px-2 py-1 rounded font-bold placeholder-label-2">두상 B<br>(미등록)</span>
+                        <canvas id="canvas-avatar-2" class="absolute inset-0 w-full h-full pixelated hidden"></canvas>
+                    </div>
+
+                    <div class="z-20 relative mt-auto pt-2 sm:pt-4">
+                        <div class="flex justify-end pr-2 -mb-1.5 relative z-30">
+                            <div id="name-ribbon" class="border-2 border-black text-white text-xs font-bold px-5 sm:px-6 py-0.5 rounded-full shadow" style="background-color: #4b5563;">
+                                캐릭터 이름
+                            </div>
+                        </div>
+
+                        <div class="cloud-dialogue w-full min-h-[68px] sm:min-h-[76px] px-3.5 sm:px-4 py-2.5 sm:py-3 relative flex flex-col justify-between text-gray-900">
+                            <p id="dialogue-text" class="text-xs sm:text-sm font-bold leading-snug break-keep pr-4">
+                                안녕? 오늘 날씨 정말 좋다!
+                            </p>
+                            <div class="self-end w-3.5 sm:w-4 h-2 sm:h-2.5 bg-red-600 border border-black rounded-full animate-bounce"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- [우측] 컨트롤 패널 -->
+            <div class="flex-1 w-full max-w-md bg-gray-900 p-4 sm:p-5 rounded-2xl border border-gray-800 flex flex-col gap-3 sm:gap-4 text-xs shadow-xl">
+                <h2 class="text-sm font-bold text-pink-400 border-b border-gray-800 pb-2 flex items-center gap-2">
+                    <span>⚙️</span> 화면 연출 설정
+                </h2>
+
+                <div class="grid grid-cols-3 gap-2 bg-gray-950/60 p-2.5 sm:p-3 rounded-xl border border-gray-800">
+                    <div class="flex flex-col gap-1">
+                        <label class="font-bold text-gray-300">상단체크</label>
+                        <input type="color" id="screen-color-picker" value="#e5e7eb" class="w-full h-7 bg-transparent cursor-pointer rounded border border-gray-700">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="font-bold text-gray-300">두상A배경</label>
+                        <input type="color" id="portrait-color-picker" value="#4b5563" class="w-full h-7 bg-transparent cursor-pointer rounded border border-gray-700">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="font-bold text-gray-300">이름표색</label>
+                        <input type="color" id="name-bg-picker" value="#4b5563" class="w-full h-7 bg-transparent cursor-pointer rounded border border-gray-700">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 bg-gray-950/60 p-3 rounded-xl border border-gray-800">
+                    <div class="flex flex-col gap-1">
+                        <label class="font-bold text-gray-300">요일 선택</label>
+                        <select id="day-select" class="bg-gray-900 border border-gray-700 p-1.5 rounded text-white outline-none cursor-pointer">
+                            <option value="월요일">월요일</option>
+                            <option value="화요일" selected>화요일</option>
+                            <option value="수요일">수요일</option>
+                            <option value="목요일">목요일</option>
+                            <option value="금요일">금요일</option>
+                            <option value="토요일">토요일</option>
+                            <option value="일요일">일요일</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="font-bold text-gray-300">시간대 선택</label>
+                        <select id="time-select" class="bg-gray-900 border border-gray-700 p-1.5 rounded text-white outline-none cursor-pointer">
+                            <option value="아침" selected>아침</option>
+                            <option value="점심">점심</option>
+                            <option value="저녁">저녁</option>
+                            <option value="밤">밤</option>
+                            <option value="새벽">새벽</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 대사 입력 패널 -->
+                <div class="flex flex-col gap-2.5 bg-gray-950/60 p-3.5 rounded-xl border border-gray-800">
+                    <div class="flex flex-col gap-1">
+                        <label class="font-bold text-pink-300">💬 대사 입력</label>
+                        <textarea id="page-dialogue-input" rows="2" class="bg-gray-900 border border-gray-700 p-2 rounded text-white outline-none resize-none" placeholder="출력될 대사를 입력하세요">안녕? 오늘 날씨 정말 좋다!</textarea>
+                    </div>
+
+                    <!-- 좌상단 두상(A) 조절 -->
+                    <div class="flex flex-col gap-1.5 bg-gray-900/60 p-2.5 rounded border border-gray-800">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] text-pink-300 font-bold">👤 좌상단 두상 (A)</span>
+                            <div class="flex items-center gap-2 sm:gap-3">
+                                <label class="flex items-center gap-1 text-[10px] text-pink-200 cursor-pointer font-bold">
+                                    <input type="checkbox" id="page-av1-pixel" checked class="accent-pink-500"> 도트변환
+                                </label>
+                                <label class="flex items-center gap-1 text-[10px] text-gray-300 cursor-pointer">
+                                    <input type="checkbox" id="page-av1-flip" class="accent-pink-500"> 좌우반전
+                                </label>
+                            </div>
+                        </div>
+                        <input type="file" id="page-av1-input" accept="image/*" class="text-[10px] text-gray-400 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-gray-800 file:text-pink-300 cursor-pointer">
+                        <div class="grid grid-cols-3 gap-2 pt-1 text-[10px] text-gray-300 items-center">
+                            <div>크기: <span id="av1-scale-val" class="text-pink-400 font-bold">1.0배</span></div>
+                            <input type="range" id="page-av1-scale" min="0.2" max="3.0" step="0.1" value="1.0" class="col-span-2 accent-pink-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[10px] text-gray-300 items-center">
+                            <div class="flex items-center gap-1">X: <input type="range" id="page-av1-x" min="-100" max="100" value="0" class="flex-1 accent-pink-500"><span id="av1-x-val" class="w-6 text-right font-bold text-pink-400">0</span></div>
+                            <div class="flex items-center gap-1">Y: <input type="range" id="page-av1-y" min="-100" max="100" value="0" class="flex-1 accent-pink-500"><span id="av1-y-val" class="w-6 text-right font-bold text-pink-400">0</span></div>
+                        </div>
+                        <div class="flex items-center gap-1 pt-1 text-[10px] text-gray-300">
+                            <span>도트 굵기:</span>
+                            <input type="range" id="page-av1-px" min="1" max="10" value="2" class="flex-1 accent-pink-500">
+                        </div>
+                    </div>
+
+                    <!-- 하단 두상(B) 조절 -->
+                    <div class="flex flex-col gap-1.5 bg-gray-900/60 p-2.5 rounded border border-gray-800">
+                        <div class="flex justify-between items-center">
+                            <span class="text-[11px] text-pink-300 font-bold">👤 하단 두상 (B)</span>
+                            <div class="flex items-center gap-2 text-[10px]">
+                                <label class="cursor-pointer text-gray-300"><input type="radio" name="av2-align" value="right" checked class="accent-pink-500"> 우하단</label>
+                                <label class="cursor-pointer text-gray-300"><input type="radio" name="av2-align" value="left" class="accent-pink-500"> 좌하단</label>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center pt-1">
+                            <label class="flex items-center gap-1 text-[10px] text-pink-200 cursor-pointer font-bold">
+                                <input type="checkbox" id="page-av2-pixel" checked class="accent-pink-500"> 도트변환
+                            </label>
+                            <label class="flex items-center gap-1 text-[10px] text-gray-300 cursor-pointer">
+                                <input type="checkbox" id="page-av2-flip" class="accent-pink-500"> 좌우반전
+                            </label>
+                        </div>
+                        <input type="file" id="page-av2-input" accept="image/*" class="text-[10px] text-gray-400 file:py-0.5 file:px-2 file:rounded file:border-0 file:text-[10px] file:bg-gray-800 file:text-pink-300 cursor-pointer">
+                        <div class="grid grid-cols-3 gap-2 text-[10px] text-gray-300 items-center">
+                            <div>크기: <span id="av2-scale-val" class="text-pink-400 font-bold">1.0배</span></div>
+                            <input type="range" id="page-av2-scale" min="0.2" max="3.0" step="0.1" value="1.0" class="col-span-2 accent-pink-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[10px] text-gray-300 items-center">
+                            <div class="flex items-center gap-1">X: <input type="range" id="page-av2-x" min="-100" max="100" value="0" class="flex-1 accent-pink-500"><span id="av2-x-val" class="w-6 text-right font-bold text-pink-400">0</span></div>
+                            <div class="flex items-center gap-1">Y: <input type="range" id="page-av2-y" min="-100" max="100" value="0" class="flex-1 accent-pink-500"><span id="av2-y-val" class="w-6 text-right font-bold text-pink-400">0</span></div>
+                        </div>
+                        <div class="flex items-center gap-1 pt-1 text-[10px] text-gray-300">
+                            <span>도트 굵기:</span>
+                            <input type="range" id="page-av2-px" min="1" max="10" value="2" class="flex-1 accent-pink-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 bg-gray-950/60 p-3 rounded-xl border border-gray-800">
+                    <div class="flex flex-col gap-1">
+                        <label class="font-bold text-gray-300">대화 이름표</label>
+                        <input type="text" id="name-input" value="캐릭터 이름" class="bg-gray-900 border border-gray-700 p-1.5 rounded text-white outline-none">
+                    </div>
+                    <div class="flex flex-col gap-1">
+                        <label class="font-bold text-gray-300">장소 이름</label>
+                        <input type="text" id="room-input" value="ː 캐릭터의 방" class="bg-gray-900 border border-gray-700 p-1.5 rounded text-white outline-none">
+                    </div>
+                </div>
+
+                <div class="flex flex-col gap-3 bg-gray-950/60 p-3.5 rounded-xl border border-gray-800">
+                    <div class="flex flex-col gap-1.5 pb-2 border-b border-gray-800">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-2">
+                                <label class="font-bold text-pink-300">하단 배경 이미지</label>
+                                <label class="flex items-center gap-1 text-[10px] text-pink-200 cursor-pointer">
+                                    <input type="checkbox" id="bg-pixel" checked class="accent-pink-500"> 도트변환
+                                </label>
+                            </div>
+                            <span class="text-[11px] text-gray-400">도트: <strong id="bg-px-label" class="text-pink-400">3px</strong></span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="file" id="bg-file-input" accept="image/*" class="flex-1 text-[11px] text-gray-400 file:mr-2 file:py-1 file:px-2 file:rounded file:border-0 file:text-[11px] file:font-bold file:bg-gray-800 file:text-pink-300 cursor-pointer">
+                            <input type="range" id="bg-px-slider" min="1" max="14" value="3" class="w-20 accent-pink-500 cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-1">
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[11px] text-gray-300">체력(♥)</span>
+                            <input type="range" id="stat1-slider" min="0" max="8" value="3" class="accent-red-500 cursor-pointer">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[11px] text-gray-300">호감도(⭐)</span>
+                            <input type="range" id="stat2-slider" min="0" max="8" value="2" class="accent-amber-500 cursor-pointer">
+                        </div>
+                        <div class="flex flex-col gap-1">
+                            <span class="text-[11px] text-gray-300">행운(🍀)</span>
+                            <input type="range" id="stat3-slider" min="0" max="8" value="4" class="accent-emerald-500 cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-1">
+                    <button id="btn-save-png" class="w-full bg-pink-600 hover:bg-pink-500 text-white font-bold py-3 px-4 rounded-lg shadow-md transition text-sm">
+                        📷 현재 화면 PNG 다운로드
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const root = document.documentElement;
+        
+        // 단일 페이지 데이터 객체
+        let singleData = {
+            dialogue: "안녕? 오늘 날씨 정말 좋다!",
+            av1: { img: null, px: 2, scale: 1.0, flip: false, x: 0, y: 0, pixel: true },
+            av2: { img: null, px: 2, scale: 1.0, flip: false, x: 0, y: 0, align: 'right', pixel: true }
+        };
+
+        const state = {
+            bgImg: null,
+            bgPx: 3,
+            bgPixel: true,
+            stat1: 3,
+            stat2: 2,
+            stat3: 4
+        };
+
+        function optimizeImage(file, callback) {
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas');
+                    let width = img.width;
+                    let height = img.height;
+                    const maxDim = 600;
+                    if (width > maxDim || height > maxDim) {
+                        if (width > height) {
+                            height = Math.round((height * maxDim) / width);
+                            width = maxDim;
+                        } else {
+                            width = Math.round((width * maxDim) / height);
+                            height = maxDim;
+                        }
+                    }
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, width, height);
+                    ctx.drawImage(img, 0, 0, width, height);
+                    
+                    const optimizedImg = new Image();
+                    optimizedImg.onload = () => callback(optimizedImg);
+                    optimizedImg.src = canvas.toDataURL('image/png');
+                };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        document.getElementById('screen-color-picker').addEventListener('input', (e) => {
+            const val = e.target.value;
+            root.style.setProperty('--screen-bg-color', val);
+            root.style.setProperty('--screen-pattern-color', adjustColor(val, -30));
+        });
+
+        document.getElementById('portrait-color-picker').addEventListener('input', (e) => {
+            root.style.setProperty('--portrait-base-color', e.target.value);
+        });
+
+        document.getElementById('name-bg-picker').addEventListener('input', (e) => {
+            document.getElementById('name-ribbon').style.backgroundColor = e.target.value;
+        });
+
+        document.getElementById('name-input').addEventListener('input', updatePreviewScreen);
+        document.getElementById('room-input').addEventListener('input', updatePreviewScreen);
+        document.getElementById('day-select').addEventListener('change', updatePreviewScreen);
+        document.getElementById('time-select').addEventListener('change', updatePreviewScreen);
+
+        function adjustColor(hex, amount) {
+            let usePound = false;
+            if (hex[0] == "#") { hex = hex.slice(1); usePound = true; }
+            let num = parseInt(hex, 16);
+            let r = (num >> 16) + amount; if (r > 255) r = 255; else if (r < 0) r = 0;
+            let b = ((num >> 8) & 0x00FF) + amount; if (b > 255) b = 255; else if (b < 0) b = 0;
+            let g = (num & 0x0000FF) + amount; if (g > 255) g = 255; else if (g < 0) g = 0;
+            return (usePound ? "#" : "") + (g | (b << 8) | (r << 16)).toString(16).padStart(6, '0');
+        }
+
+        function renderStatBars() {
+            const stats = [
+                { id: 'stat-bar-1', count: state.stat1, icon: '♥', color: 'text-red-500' },
+                { id: 'stat-bar-2', count: state.stat2, icon: '⭐', color: 'text-amber-400' },
+                { id: 'stat-bar-3', count: state.stat3, icon: '🍀', color: 'text-emerald-400' }
+            ];
+
+            stats.forEach(st => {
+                const container = document.getElementById(st.id);
+                container.innerHTML = '';
+                for (let i = 0; i < 8; i++) {
+                    const span = document.createElement('span');
+                    if (i < st.count) {
+                        span.className = `${st.color} text-xs leading-none`;
+                        span.innerText = st.icon;
+                    } else {
+                        span.className = 'text-gray-400 text-[9px] leading-none';
+                        span.innerText = '●';
+                    }
+                    container.appendChild(span);
+                }
+            });
+        }
+
+        document.getElementById('stat1-slider').addEventListener('input', (e) => { state.stat1 = parseInt(e.target.value); renderStatBars(); });
+        document.getElementById('stat2-slider').addEventListener('input', (e) => { state.stat2 = parseInt(e.target.value); renderStatBars(); });
+        document.getElementById('stat3-slider').addEventListener('input', (e) => { state.stat3 = parseInt(e.target.value); renderStatBars(); });
+        renderStatBars();
+
+        const pageDialogueInput = document.getElementById('page-dialogue-input');
+        const pageAv1Input = document.getElementById('page-av1-input');
+        const pageAv1Px = document.getElementById('page-av1-px');
+        const pageAv1Flip = document.getElementById('page-av1-flip');
+        const pageAv1Pixel = document.getElementById('page-av1-pixel');
+        const pageAv1Scale = document.getElementById('page-av1-scale');
+        const pageAv1X = document.getElementById('page-av1-x');
+        const pageAv1Y = document.getElementById('page-av1-y');
+
+        const pageAv2Input = document.getElementById('page-av2-input');
+        const pageAv2Px = document.getElementById('page-av2-px');
+        const pageAv2Flip = document.getElementById('page-av2-flip');
+        const pageAv2Pixel = document.getElementById('page-av2-pixel');
+        const pageAv2Scale = document.getElementById('page-av2-scale');
+        const pageAv2X = document.getElementById('page-av2-x');
+        const pageAv2Y = document.getElementById('page-av2-y');
+        const av2AlignRadios = document.querySelectorAll('input[name="av2-align"]');
+
+        pageDialogueInput.addEventListener('input', () => {
+            singleData.dialogue = pageDialogueInput.value;
+            updatePreviewScreen();
+        });
+
+        pageAv1Input.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            optimizeImage(file, (optImg) => {
+                singleData.av1.img = optImg;
+                updatePreviewScreen();
+            });
+        });
+        pageAv1Px.addEventListener('input', (e) => { singleData.av1.px = parseInt(e.target.value); updatePreviewScreen(); });
+        pageAv1Flip.addEventListener('change', (e) => { singleData.av1.flip = e.target.checked; updatePreviewScreen(); });
+        pageAv1Pixel.addEventListener('change', (e) => { singleData.av1.pixel = e.target.checked; updatePreviewScreen(); });
+        pageAv1Scale.addEventListener('input', (e) => { 
+            singleData.av1.scale = parseFloat(e.target.value); 
+            document.getElementById('av1-scale-val').innerText = singleData.av1.scale.toFixed(1) + '배';
+            updatePreviewScreen(); 
+        });
+        pageAv1X.addEventListener('input', (e) => { 
+            singleData.av1.x = parseInt(e.target.value); 
+            document.getElementById('av1-x-val').innerText = singleData.av1.x;
+            updatePreviewScreen(); 
+        });
+        pageAv1Y.addEventListener('input', (e) => { 
+            singleData.av1.y = parseInt(e.target.value); 
+            document.getElementById('av1-y-val').innerText = singleData.av1.y;
+            updatePreviewScreen(); 
+        });
+
+        pageAv2Input.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            optimizeImage(file, (optImg) => {
+                singleData.av2.img = optImg;
+                updatePreviewScreen();
+            });
+        });
+        pageAv2Px.addEventListener('input', (e) => { singleData.av2.px = parseInt(e.target.value); updatePreviewScreen(); });
+        pageAv2Flip.addEventListener('change', (e) => { singleData.av2.flip = e.target.checked; updatePreviewScreen(); });
+        pageAv2Pixel.addEventListener('change', (e) => { singleData.av2.pixel = e.target.checked; updatePreviewScreen(); });
+        pageAv2Scale.addEventListener('input', (e) => { 
+            singleData.av2.scale = parseFloat(e.target.value); 
+            document.getElementById('av2-scale-val').innerText = singleData.av2.scale.toFixed(1) + '배';
+            updatePreviewScreen(); 
+        });
+        pageAv2X.addEventListener('input', (e) => { 
+            singleData.av2.x = parseInt(e.target.value); 
+            document.getElementById('av2-x-val').innerText = singleData.av2.x;
+            updatePreviewScreen(); 
+        });
+        pageAv2Y.addEventListener('input', (e) => { 
+            singleData.av2.y = parseInt(e.target.value); 
+            document.getElementById('av2-y-val').innerText = singleData.av2.y;
+            updatePreviewScreen(); 
+        });
+        
+        av2AlignRadios.forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                singleData.av2.align = e.target.value;
+                updatePreviewScreen();
+            });
+        });
+
+        function renderCustomImageToCanvas(img, canvas, pixelSize, scale = 1, flip = false, offsetX = 0, offsetY = 0, isPixel = true, fitMode = 'custom') {
+            if (!img) return;
+            const ctx = canvas.getContext('2d');
+            const width = canvas.parentElement.clientWidth || 200;
+            const height = canvas.parentElement.clientHeight || 200;
+            canvas.width = width;
+            canvas.height = height;
+
+            if (!isPixel) {
+                ctx.save();
+                ctx.imageSmoothingEnabled = true;
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+
+                ctx.translate(width / 2 + offsetX, height / 2 + offsetY);
+                if (flip) ctx.scale(-1, 1);
+                ctx.scale(scale, scale);
+
+                if (fitMode === 'cover') {
+                    const imgRatio = img.width / img.height;
+                    const targetRatio = width / height;
+                    let sw = img.width, sh = img.height;
+                    if (imgRatio > targetRatio) {
+                        sw = img.height * targetRatio;
+                    } else {
+                        sh = img.width / targetRatio;
+                    }
+                    ctx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
+                } else {
+                    const baseSize = Math.min(width, height);
+                    const dw = baseSize;
+                    const dh = (img.height / img.width) * baseSize;
+                    ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+                }
+                ctx.restore();
+                canvas.classList.remove('hidden');
+                return;
+            }
+
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            const scaledW = Math.max(16, Math.floor(width / pixelSize));
+            const scaledH = Math.max(16, Math.floor(height / pixelSize));
+
+            tempCanvas.width = scaledW;
+            tempCanvas.height = scaledH;
+            tempCtx.imageSmoothingEnabled = false;
+            tempCtx.clearRect(0, 0, scaledW, scaledH);
+            
+            tempCtx.fillStyle = '#ffffff';
+            tempCtx.fillRect(0, 0, scaledW, scaledH);
+
+            tempCtx.save();
+            tempCtx.translate(scaledW / 2 + offsetX, scaledH / 2 + offsetY);
+            if (flip) tempCtx.scale(-1, 1);
+            tempCtx.scale(scale, scale);
+
+            if (fitMode === 'cover') {
+                const imgRatio = img.width / img.height;
+                const targetRatio = scaledW / scaledH;
+                let sw = img.width, sh = img.height;
+                if (imgRatio > targetRatio) {
+                    sw = img.height * targetRatio;
+                } else {
+                    sh = img.width / targetRatio;
+                }
+                tempCtx.drawImage(img, -sw / 2, -sh / 2, sw, sh);
+            } else {
+                const baseSize = Math.min(scaledW, scaledH);
+                const dw = baseSize;
+                const dh = (img.height / img.width) * baseSize;
+                tempCtx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+            }
+            tempCtx.restore();
+
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, width, height);
+            ctx.drawImage(tempCanvas, 0, 0, scaledW, scaledH, 0, 0, width, height);
+            canvas.classList.remove('hidden');
+        }
+
+        document.getElementById('bg-file-input').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            optimizeImage(file, (optImg) => {
+                state.bgImg = optImg;
+                renderCustomImageToCanvas(optImg, document.getElementById('canvas-bg'), state.bgPx, 1.0, false, 0, 0, state.bgPixel, 'cover');
+                document.getElementById('bg-placeholder').classList.add('hidden');
+            });
+        });
+
+        document.getElementById('bg-px-slider').addEventListener('input', (e) => {
+            state.bgPx = parseInt(e.target.value);
+            document.getElementById('bg-px-label').innerText = state.bgPx + 'px';
+            if (state.bgImg) renderCustomImageToCanvas(state.bgImg, document.getElementById('canvas-bg'), state.bgPx, 1.0, false, 0, 0, state.bgPixel, 'cover');
+        });
+
+        document.getElementById('bg-pixel').addEventListener('change', (e) => {
+            state.bgPixel = e.target.checked;
+            if (state.bgImg) renderCustomImageToCanvas(state.bgImg, document.getElementById('canvas-bg'), state.bgPx, 1.0, false, 0, 0, state.bgPixel, 'cover');
+        });
+
+        function updatePreviewScreen() {
+            document.getElementById('dialogue-text').innerText = singleData.dialogue;
+
+            const roomText = document.getElementById('room-input').value || 'ː 캐릭터의 방';
+            document.getElementById('header-right-text').innerText = roomText;
+
+            const dayVal = document.getElementById('day-select').value;
+            const timeVal = document.getElementById('time-select').value;
+            document.getElementById('header-left-text').innerText = `${dayVal} ː ${timeVal}`;
+
+            const charName = document.getElementById('name-input').value || '캐릭터 이름';
+            document.getElementById('name-ribbon').innerText = charName;
+
+            const c1 = document.getElementById('canvas-avatar-1');
+            const l1 = document.querySelector('.placeholder-label-1');
+            const c2 = document.getElementById('canvas-avatar-2');
+            const l2 = document.querySelector('.placeholder-label-2');
+            const slotAvatar2 = document.getElementById('slot-avatar-2');
+
+            if (singleData.av2.align === 'left') {
+                slotAvatar2.style.left = '8px';
+                slotAvatar2.style.right = 'auto';
+            } else {
+                slotAvatar2.style.right = '8px';
+                slotAvatar2.style.left = 'auto';
+            }
+
+            if (singleData.av1.img) {
+                renderCustomImageToCanvas(singleData.av1.img, c1, singleData.av1.px, singleData.av1.scale, singleData.av1.flip, singleData.av1.x, singleData.av1.y, singleData.av1.pixel, 'custom');
+                l1.classList.add('hidden');
+            } else {
+                c1.classList.add('hidden');
+                l1.classList.remove('hidden');
+            }
+
+            if (singleData.av2.img) {
+                renderCustomImageToCanvas(singleData.av2.img, c2, singleData.av2.px, singleData.av2.scale, singleData.av2.flip, singleData.av2.x, singleData.av2.y, singleData.av2.pixel, 'custom');
+                l2.classList.add('hidden');
+            } else {
+                c2.classList.add('hidden');
+                l2.classList.remove('hidden');
+            }
+        }
+
+        function composeFinalCanvas() {
+            const outCanvas = document.createElement('canvas');
+            const W = 400;
+            const H = 600;
+            outCanvas.width = W;
+            outCanvas.height = H;
+            const ctx = outCanvas.getContext('2d');
+            ctx.imageSmoothingEnabled = false;
+
+            const screenBg = document.getElementById('screen-color-picker').value;
+            const portraitColor = document.getElementById('portrait-color-picker').value;
+            const nameBgColor = document.getElementById('name-bg-picker').value;
+
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.fillStyle = screenBg;
+            ctx.fillRect(0, 0, W, 300);
+
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(10, 10, W - 20, 28);
+            ctx.strokeStyle = '#94a3b8';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(10, 10, W - 20, 28);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 13px "DungGeunMo", monospace';
+            const dayVal = document.getElementById('day-select').value;
+            const timeVal = document.getElementById('time-select').value;
+            ctx.fillText(`${dayVal} ː ${timeVal}`, 20, 29);
+
+            const roomText = document.getElementById('room-input').value || 'ː 캐릭터의 방';
+            ctx.fillText(roomText, W - ctx.measureText(roomText).width - 20, 29);
+
+            const grad = ctx.createLinearGradient(14, 210, 14, 54);
+            grad.addColorStop(0, '#ffffff');
+            grad.addColorStop(0.35, portraitColor);
+            grad.addColorStop(1, portraitColor);
+            ctx.fillStyle = grad;
+            ctx.fillRect(14, 54, 118, 156);
+
+            if (singleData.av1.img) {
+                const tempC1 = document.createElement('canvas');
+                renderCustomImageToCanvas(singleData.av1.img, tempC1, singleData.av1.px, singleData.av1.scale, singleData.av1.flip, singleData.av1.x, singleData.av1.y, singleData.av1.pixel, 'custom');
+                ctx.drawImage(tempC1, 14, 54, 118, 156);
+            }
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(14, 54, 118, 156);
+
+            const stats = [
+                { label: 'たいりょく', color: '#ef4444', icon: '♥', count: state.stat1, y: 66 },
+                { label: '好感度', color: '#fbbf24', icon: '⭐', count: state.stat2, y: 118 },
+                { label: 'こううん', color: '#34d399', icon: '🍀', count: state.stat3, y: 170 }
+            ];
+            stats.forEach(st => {
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(146, st.y - 12, 64, 16);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 11px "DungGeunMo", monospace';
+                ctx.fillText(st.label, 154, st.y);
+
+                ctx.fillStyle = '#334155';
+                ctx.fillRect(146, st.y + 6, 238, 16);
+                for (let i = 0; i < 8; i++) {
+                    const ix = 156 + i * 28;
+                    if (i < st.count) {
+                        ctx.fillStyle = st.color;
+                        ctx.font = 'bold 13px monospace';
+                        ctx.fillText(st.icon, ix, st.y + 18);
+                    } else {
+                        ctx.fillStyle = '#9ca3af';
+                        ctx.beginPath();
+                        ctx.arc(ix + 4, st.y + 14, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            });
+
+            ctx.fillStyle = 'rgba(255,255,255,0.9)';
+            ctx.fillRect(14, 246, 78, 36);
+            ctx.strokeStyle = '#334155';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(14, 246, 78, 36);
+            ctx.fillStyle = '#000000';
+            ctx.font = 'bold 14px "DungGeunMo", monospace';
+            ctx.fillText('🪙×000', 20, 269);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(102, 246, 282, 36);
+            ctx.strokeRect(102, 246, 282, 36);
+            ctx.fillStyle = '#334155';
+            ctx.font = 'bold 11px "DungGeunMo", monospace';
+            ctx.fillText('STATUS', 112, 268);
+            ctx.fillStyle = '#1f2937';
+            ctx.fillRect(168, 258, 204, 12);
+            ctx.fillStyle = '#10b981';
+            ctx.fillRect(168, 258, 168, 12);
+
+            ctx.fillStyle = '#111827';
+            ctx.fillRect(0, 300, W, 300);
+            if (state.bgImg) {
+                const tempBg = document.createElement('canvas');
+                renderCustomImageToCanvas(state.bgImg, tempBg, state.bgPx, 1.0, false, 0, 0, state.bgPixel, 'cover');
+                ctx.drawImage(tempBg, 0, 300, W, 300);
+            }
+
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(0, 299, W, 2);
+
+            ctx.fillStyle = 'rgba(39, 28, 25, 0.9)';
+            ctx.fillRect(12, 310, 84, 22);
+            ctx.strokeStyle = '#a8a29e';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(12, 310, 84, 22);
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 11px "DungGeunMo", monospace';
+            ctx.fillText('[L] なかよし', 18, 325);
+
+            ctx.fillStyle = 'rgba(39, 28, 25, 0.9)';
+            ctx.fillRect(W - 96, 310, 84, 22);
+            ctx.strokeRect(W - 96, 310, 84, 22);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText('[X] アイテム', W - 90, 325);
+
+            if (singleData.av2.img) {
+                const tempC2 = document.createElement('canvas');
+                renderCustomImageToCanvas(singleData.av2.img, tempC2, singleData.av2.px, singleData.av2.scale, singleData.av2.flip, singleData.av2.x, singleData.av2.y, singleData.av2.pixel, 'custom');
+                const av2X = singleData.av2.align === 'left' ? 12 : (W - 156);
+                ctx.drawImage(tempC2, av2X, 376, 148, 148);
+            }
+
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath();
+            ctx.roundRect(12, 514, W - 24, 74, 16);
+            ctx.fill();
+            ctx.strokeStyle = '#27272a';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+
+            const charName = document.getElementById('name-input').value || '캐릭터 이름';
+            const ribW = Math.max(110, charName.length * 14 + 32);
+            const ribX = W - ribW - 18;
+            ctx.fillStyle = nameBgColor;
+            ctx.beginPath();
+            ctx.roundRect(ribX, 498, ribW, 22, 11);
+            ctx.fill();
+            ctx.strokeStyle = '#000000';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 12px "DungGeunMo", monospace';
+            ctx.fillText(charName, ribX + (ribW - ctx.measureText(charName).width) / 2, 513);
+
+            const dialogue = singleData.dialogue || '';
+            ctx.fillStyle = '#18181b';
+            ctx.font = 'bold 14px "DungGeunMo", monospace';
+            const lines = dialogue.split('\n');
+            lines.slice(0, 2).forEach((line, idx) => {
+                ctx.fillText(line.slice(0, 24), 26, 542 + idx * 22);
+            });
+
+            ctx.fillStyle = '#dc2626';
+            ctx.beginPath();
+            ctx.ellipse(W - 30, 574, 7, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            return outCanvas;
+        }
+
+        document.getElementById('btn-save-png').addEventListener('click', () => {
+            const canvas = composeFinalCanvas();
+            const link = document.createElement('a');
+            link.download = 'visual_novel_cut.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+    </script>
+</body>
+</html>
